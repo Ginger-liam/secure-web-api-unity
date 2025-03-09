@@ -6,7 +6,7 @@ using UnityEngine;
 public class UserApiClient : MonoBehaviour
 {
     public WebClient webClient;
-
+    
     public async Awaitable<IWebRequestReponse> Register(User user)
     {
         string route = "/account/register";

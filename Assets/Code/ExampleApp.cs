@@ -15,6 +15,21 @@ public class ExampleApp : MonoBehaviour
     public Environment2DApiClient enviroment2DApiClient;
     public Object2DApiClient object2DApiClient;
 
+    private static ExampleApp instance;
+
+    void Awake()
+    {
+        if (instance == null)
+        {
+            instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject); // Destroy duplicates
+        }
+    }
+    
     #region Login
 
     [ContextMenu("User/Register")]

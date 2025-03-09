@@ -6,7 +6,7 @@ using UnityEngine;
 public class Object2DApiClient : MonoBehaviour
 {
     public WebClient webClient;
-
+    
     public async Awaitable<IWebRequestReponse> ReadObject2Ds(string environmentId)
     {
         string route = "/environments/" + environmentId + "/objects";

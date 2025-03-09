@@ -8,6 +8,21 @@ public class WebClient : MonoBehaviour
 {
     public string baseUrl;
     private string token;
+    
+    private static WebClient instance;
+    
+    void Awake()
+    {
+        if (instance == null)
+        {
+            instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+        else
+        {
+            Destroy(gameObject); // Destroy duplicates
+        }
+    }
 
     public void SetToken(string token)
     {
