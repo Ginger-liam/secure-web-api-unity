@@ -1,231 +1,248 @@
 using System;
 using System.Collections.Generic;
+using Code.UI;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
-public class ExampleApp : MonoBehaviour
+namespace Code
 {
-    [Header("Test data")]
-    public User user;
-    public Environment2D environment2D;
-    public Object2D object2D;
-    public GameObject chair;
-
-    [Header("Dependencies")]
-    public UserApiClient userApiClient;
-    public Environment2DApiClient enviroment2DApiClient;
-    public Object2DApiClient object2DApiClient;
-
-    private static ExampleApp instance;
-
-    void Awake()
+    public class ExampleApp : MonoBehaviour
     {
-        if (instance == null)
+        [Header("Test data")]
+        // public User user;
+        public Environment2D environment2D;
+        public Object2D object2D;
+        // public GameObject chair;
+
+        [Header("Dependencies")]
+        public UserApiClient userApiClient;
+        public Environment2DApiClient enviroment2DApiClient;
+        public Object2DApiClient object2DApiClient;
+
+        public static ExampleApp instance;
+
+        void Awake()
         {
-            instance = this;
-            DontDestroyOnLoad(gameObject);
+            if (instance == null)
+            {
+                instance = this;
+                DontDestroyOnLoad(gameObject);
+            }
+            else
+            {
+                Destroy(gameObject); // Destroy duplicates
+            }
         }
-        else
-        {
-            Destroy(gameObject); // Destroy duplicates
-        }
-    }
     
-    #region Login
+        #region Login
 
-    [ContextMenu("User/Register")]
-    public async void Register()
-    {
-        IWebRequestReponse webRequestResponse = await userApiClient.Register(user);
-
-        switch (webRequestResponse)
+        [ContextMenu("User/Register")]
+        public async void Register(User user)
         {
-            case WebRequestData<string> dataResponse:
-                Debug.Log("Register succes!");
-                // TODO: Handle succes scenario;
-                break;
-            case WebRequestError errorResponse:
-                string errorMessage = errorResponse.ErrorMessage;
-                Debug.Log("Register error: " + errorMessage);
-                // TODO: Handle error scenario. Show the errormessage to the user.
-                break;
-            default:
-                throw new NotImplementedException("No implementation for webRequestResponse of class: " + webRequestResponse.GetType());
+            IWebRequestReponse webRequestResponse = await userApiClient.Register(user);
+
+            switch (webRequestResponse)
+            {
+                case WebRequestData<string> dataResponse:
+                    Debug.Log("Register succes!");
+                    SceneManager.LoadScene("WorldSelectionScene");
+                    break;
+                case WebRequestError errorResponse:
+                    string errorMessage = errorResponse.ErrorMessage;
+                    Debug.Log("Register error: " + errorMessage);
+                    
+                    RegisterManager registerManager = FindFirstObjectByType<RegisterManager>();
+                    if (registerManager != null)
+                    {
+                        registerManager.ShowErrorMessage("Something went wrong...");
+                    }
+                    break;
+                default:
+                    throw new NotImplementedException("No implementation for webRequestResponse of class: " + webRequestResponse.GetType());
+            }
         }
-    }
 
-    [ContextMenu("User/Login")]
-    public async void Login()
-    {
-        IWebRequestReponse webRequestResponse = await userApiClient.Login(user);
-
-        switch (webRequestResponse)
+        [ContextMenu("User/Login")]
+        public async void Login(User user)
         {
-            case WebRequestData<string> dataResponse:
-                Debug.Log("Login succes!");
-                // TODO: Todo handle succes scenario.
-                break;
-            case WebRequestError errorResponse:
-                string errorMessage = errorResponse.ErrorMessage;
-                Debug.Log("Login error: " + errorMessage);
-                // TODO: Handle error scenario. Show the errormessage to the user.
-                break;
-            default:
-                throw new NotImplementedException("No implementation for webRequestResponse of class: " + webRequestResponse.GetType());
+            IWebRequestReponse webRequestResponse = await userApiClient.Login(user);
+
+            switch (webRequestResponse)
+            {
+                case WebRequestData<string> dataResponse:
+                    Debug.Log(dataResponse);
+                    // switch scene
+                    SceneManager.LoadScene("WorldSelectionScene");
+                    break;
+                case WebRequestError errorResponse:
+                    string errorMessage = errorResponse.ErrorMessage;
+                    Debug.Log("Login error: " + errorMessage);
+
+                    // Find the LoginManager and show the error message
+                    LoginManager loginManager = FindFirstObjectByType<LoginManager>();
+                    if (loginManager != null)
+                    {
+                        loginManager.ShowErrorMessage("Something went wrong...");
+                    }
+                    break;
+                default:
+                    throw new NotImplementedException("No implementation for webRequestResponse of class: " + webRequestResponse.GetType());
+            }
         }
-    }
 
-    #endregion
+        #endregion
 
-    #region Environment
+        #region Environment
 
-    [ContextMenu("Environment2D/Read all")]
-    public async void ReadEnvironment2Ds()
-    {
-        IWebRequestReponse webRequestResponse = await enviroment2DApiClient.ReadEnvironment2Ds();
-
-        switch (webRequestResponse)
+        [ContextMenu("Environment2D/Read all")]
+        public async void ReadEnvironment2Ds()
         {
-            case WebRequestData<List<Environment2D>> dataResponse:
-                List<Environment2D> environment2Ds = dataResponse.Data;
-                Debug.Log("List of environment2Ds: ");
-                environment2Ds.ForEach(environment2D => Debug.Log(environment2D.id));
+            IWebRequestReponse webRequestResponse = await enviroment2DApiClient.ReadEnvironment2Ds();
 
-                // TODO: Handle succes scenario.
-                break;
-            case WebRequestError errorResponse:
-                string errorMessage = errorResponse.ErrorMessage;
-                Debug.Log("Read environment2Ds error: " + errorMessage);
-                // TODO: Handle error scenario. Show the errormessage to the user.
-                break;
-            default:
-                throw new NotImplementedException("No implementation for webRequestResponse of class: " + webRequestResponse.GetType());
+            switch (webRequestResponse)
+            {
+                case WebRequestData<List<Environment2D>> dataResponse:
+                    List<Environment2D> environment2Ds = dataResponse.Data;
+                    Debug.Log("List of environment2Ds: ");
+                    environment2Ds.ForEach(environment2D => Debug.Log(environment2D.id));
+
+                    // TODO: Handle succes scenario.
+                    break;
+                case WebRequestError errorResponse:
+                    string errorMessage = errorResponse.ErrorMessage;
+                    Debug.Log("Read environment2Ds error: " + errorMessage);
+                    // TODO: Handle error scenario. Show the errormessage to the user.
+                    break;
+                default:
+                    throw new NotImplementedException("No implementation for webRequestResponse of class: " + webRequestResponse.GetType());
+            }
         }
-    }
 
-    [ContextMenu("Environment2D/Create")]
-    public async void CreateEnvironment2D()
-    {
-        IWebRequestReponse webRequestResponse = await enviroment2DApiClient.CreateEnvironment(environment2D);
-
-        switch (webRequestResponse)
+        [ContextMenu("Environment2D/Create")]
+        public async void CreateEnvironment2D()
         {
-            case WebRequestData<Environment2D> dataResponse:
-                environment2D.id = dataResponse.Data.id;
-                // TODO: Handle succes scenario.
-                break;
-            case WebRequestError errorResponse:
-                string errorMessage = errorResponse.ErrorMessage;
-                Debug.Log("Create environment2D error: " + errorMessage);
-                // TODO: Handle error scenario. Show the errormessage to the user.
-                break;
-            default:
-                throw new NotImplementedException("No implementation for webRequestResponse of class: " + webRequestResponse.GetType());
+            IWebRequestReponse webRequestResponse = await enviroment2DApiClient.CreateEnvironment(environment2D);
+
+            switch (webRequestResponse)
+            {
+                case WebRequestData<Environment2D> dataResponse:
+                    environment2D.id = dataResponse.Data.id;
+                    // TODO: Handle succes scenario.
+                    break;
+                case WebRequestError errorResponse:
+                    string errorMessage = errorResponse.ErrorMessage;
+                    Debug.Log("Create environment2D error: " + errorMessage);
+                    // TODO: Handle error scenario. Show the errormessage to the user.
+                    break;
+                default:
+                    throw new NotImplementedException("No implementation for webRequestResponse of class: " + webRequestResponse.GetType());
+            }
         }
-    }
 
-    [ContextMenu("Environment2D/Delete")]
-    public async void DeleteEnvironment2D()
-    {
-        IWebRequestReponse webRequestResponse = await enviroment2DApiClient.DeleteEnvironment(environment2D.id);
-
-        switch (webRequestResponse)
+        [ContextMenu("Environment2D/Delete")]
+        public async void DeleteEnvironment2D()
         {
-            case WebRequestData<string> dataResponse:
-                string responseData = dataResponse.Data;
-                // TODO: Handle succes scenario.
-                break;
-            case WebRequestError errorResponse:
-                string errorMessage = errorResponse.ErrorMessage;
-                Debug.Log("Delete environment error: " + errorMessage);
-                // TODO: Handle error scenario. Show the errormessage to the user.
-                break;
-            default:
-                throw new NotImplementedException("No implementation for webRequestResponse of class: " + webRequestResponse.GetType());
+            IWebRequestReponse webRequestResponse = await enviroment2DApiClient.DeleteEnvironment(environment2D.id);
+
+            switch (webRequestResponse)
+            {
+                case WebRequestData<string> dataResponse:
+                    string responseData = dataResponse.Data;
+                    // TODO: Handle succes scenario.
+                    break;
+                case WebRequestError errorResponse:
+                    string errorMessage = errorResponse.ErrorMessage;
+                    Debug.Log("Delete environment error: " + errorMessage);
+                    // TODO: Handle error scenario. Show the errormessage to the user.
+                    break;
+                default:
+                    throw new NotImplementedException("No implementation for webRequestResponse of class: " + webRequestResponse.GetType());
+            }
         }
-    }
 
-    #endregion Environment
+        #endregion Environment
 
-    #region Object2D
+        #region Object2D
 
-    [ContextMenu("Object2D/Read all")]
-    public async void ReadObject2Ds()
-    {
-        IWebRequestReponse webRequestResponse = await object2DApiClient.ReadObject2Ds(object2D.environmentId);
-
-        switch (webRequestResponse)
+        [ContextMenu("Object2D/Read all")]
+        public async void ReadObject2Ds()
         {
-            case WebRequestData<List<Object2D>> dataResponse:
-                List<Object2D> object2Ds = dataResponse.Data;
-                Debug.Log("List of object2Ds: " + object2Ds);
-                object2Ds.ForEach(object2D =>
-                {
-                    Debug.Log(object2D.id);
-                    CreateWorldObject(object2D); // Create a new world object for each Object2D
-                });
-                // TODO: Succes scenario. Show the enviroments in the UI
-                break;
-            case WebRequestError errorResponse:
-                string errorMessage = errorResponse.ErrorMessage;
-                Debug.Log("Read object2Ds error: " + errorMessage);
-                // TODO: Error scenario. Show the errormessage to the user.
-                break;
-            default:
-                throw new NotImplementedException("No implementation for webRequestResponse of class: " + webRequestResponse.GetType());
+            IWebRequestReponse webRequestResponse = await object2DApiClient.ReadObject2Ds(object2D.environmentId);
+
+            switch (webRequestResponse)
+            {
+                case WebRequestData<List<Object2D>> dataResponse:
+                    List<Object2D> object2Ds = dataResponse.Data;
+                    Debug.Log("List of object2Ds: " + object2Ds);
+                    object2Ds.ForEach(object2D =>
+                    {
+                        Debug.Log(object2D.id);
+                        CreateWorldObject(object2D); // Create a new world object for each Object2D
+                    });
+                    // TODO: Succes scenario. Show the enviroments in the UI
+                    break;
+                case WebRequestError errorResponse:
+                    string errorMessage = errorResponse.ErrorMessage;
+                    Debug.Log("Read object2Ds error: " + errorMessage);
+                    // TODO: Error scenario. Show the errormessage to the user.
+                    break;
+                default:
+                    throw new NotImplementedException("No implementation for webRequestResponse of class: " + webRequestResponse.GetType());
+            }
         }
-    }
 
-    [ContextMenu("Object2D/Create")]
-    public async void CreateObject2D()
-    {
-        IWebRequestReponse webRequestResponse = await object2DApiClient.CreateObject2D(object2D);
-
-        switch (webRequestResponse)
+        [ContextMenu("Object2D/Create")]
+        public async void CreateObject2D()
         {
-            case WebRequestData<Object2D> dataResponse:
-                object2D.id = dataResponse.Data.id;
-                // TODO: Handle succes scenario.
-                break;
-            case WebRequestError errorResponse:
-                string errorMessage = errorResponse.ErrorMessage;
-                Debug.Log("Create Object2D error: " + errorMessage);
-                // TODO: Handle error scenario. Show the errormessage to the user.
-                break;
-            default:
-                throw new NotImplementedException("No implementation for webRequestResponse of class: " + webRequestResponse.GetType());
+            IWebRequestReponse webRequestResponse = await object2DApiClient.CreateObject2D(object2D);
+
+            switch (webRequestResponse)
+            {
+                case WebRequestData<Object2D> dataResponse:
+                    object2D.id = dataResponse.Data.id;
+                    // TODO: Handle succes scenario.
+                    break;
+                case WebRequestError errorResponse:
+                    string errorMessage = errorResponse.ErrorMessage;
+                    Debug.Log("Create Object2D error: " + errorMessage);
+                    // TODO: Handle error scenario. Show the errormessage to the user.
+                    break;
+                default:
+                    throw new NotImplementedException("No implementation for webRequestResponse of class: " + webRequestResponse.GetType());
+            }
         }
-    }
 
-    [ContextMenu("Object2D/Update")]
-    public async void UpdateObject2D()
-    {
-        IWebRequestReponse webRequestResponse = await object2DApiClient.UpdateObject2D(object2D);
-
-        switch (webRequestResponse)
+        [ContextMenu("Object2D/Update")]
+        public async void UpdateObject2D()
         {
-            case WebRequestData<string> dataResponse:
-                string responseData = dataResponse.Data;
-                // TODO: Handle succes scenario.
-                break;
-            case WebRequestError errorResponse:
-                string errorMessage = errorResponse.ErrorMessage;
-                Debug.Log("Update object2D error: " + errorMessage);
-                // TODO: Handle error scenario. Show the errormessage to the user.
-                break;
-            default:
-                throw new NotImplementedException("No implementation for webRequestResponse of class: " + webRequestResponse.GetType());
+            IWebRequestReponse webRequestResponse = await object2DApiClient.UpdateObject2D(object2D);
+
+            switch (webRequestResponse)
+            {
+                case WebRequestData<string> dataResponse:
+                    string responseData = dataResponse.Data;
+                    // TODO: Handle succes scenario.
+                    break;
+                case WebRequestError errorResponse:
+                    string errorMessage = errorResponse.ErrorMessage;
+                    Debug.Log("Update object2D error: " + errorMessage);
+                    // TODO: Handle error scenario. Show the errormessage to the user.
+                    break;
+                default:
+                    throw new NotImplementedException("No implementation for webRequestResponse of class: " + webRequestResponse.GetType());
+            }
         }
+
+        private void CreateWorldObject(Object2D object2D)
+        {
+            // GameObject newObject = Instantiate(chair);
+            // newObject.transform.position = new Vector3(object2D.positionX, object2D.positionY, 0);
+            // newObject.transform.localScale = new Vector3(object2D.scaleX, object2D.scaleY, 1);
+            // newObject.transform.rotation = Quaternion.Euler(0, 0, object2D.rotationZ);
+            // Set other properties as needed
+        }
+
+        #endregion
+
     }
-
-    private void CreateWorldObject(Object2D object2D)
-    {
-        GameObject newObject = Instantiate(chair);
-        newObject.transform.position = new Vector3(object2D.positionX, object2D.positionY, 0);
-        newObject.transform.localScale = new Vector3(object2D.scaleX, object2D.scaleY, 1);
-        newObject.transform.rotation = Quaternion.Euler(0, 0, object2D.rotationZ);
-        // Set other properties as needed
-    }
-
-    #endregion
-
 }
