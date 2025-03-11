@@ -19,5 +19,15 @@ namespace Code.UI
         {
             SceneManager.LoadScene("AuthSelectionScene");
         }
+        
+        public void GoToEnvironmentCreationScene()
+        {
+            SceneManager.LoadScene("EnvironmentCreationScene");
+        }
+        
+        public void GoToEnvironmentSelectionScene()
+        {
+            SceneManager.LoadScene("EnvironmentSelectionScene");
+        }
     }
 }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using Code.UI;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -8,9 +9,10 @@ namespace Code
 {
     public class ExampleApp : MonoBehaviour
     {
-        [Header("Test data")]
+        public string selectedEnvironmentId;
+        // [Header("Test data")]
         // public User user;
-        public Environment2D environment2D;
+        // public Environment2D environment2D;
         public Object2D object2D;
         // public GameObject chair;
 
@@ -45,7 +47,7 @@ namespace Code
             {
                 case WebRequestData<string> dataResponse:
                     Debug.Log("Register succes!");
-                    SceneManager.LoadScene("WorldSelectionScene");
+                    SceneManager.LoadScene("EnvironmentSelectionScene");
                     break;
                 case WebRequestError errorResponse:
                     string errorMessage = errorResponse.ErrorMessage;
@@ -72,13 +74,12 @@ namespace Code
                 case WebRequestData<string> dataResponse:
                     Debug.Log(dataResponse);
                     // switch scene
-                    SceneManager.LoadScene("WorldSelectionScene");
+                    SceneManager.LoadScene("EnvironmentSelectionScene");
                     break;
                 case WebRequestError errorResponse:
                     string errorMessage = errorResponse.ErrorMessage;
                     Debug.Log("Login error: " + errorMessage);
-
-                    // Find the LoginManager and show the error message
+                    
                     LoginManager loginManager = FindFirstObjectByType<LoginManager>();
                     if (loginManager != null)
                     {
@@ -95,7 +96,7 @@ namespace Code
         #region Environment
 
         [ContextMenu("Environment2D/Read all")]
-        public async void ReadEnvironment2Ds()
+        public async Task<List<Environment2D>> ReadEnvironment2Ds()
         {
             IWebRequestReponse webRequestResponse = await enviroment2DApiClient.ReadEnvironment2Ds();
 
@@ -103,36 +104,39 @@ namespace Code
             {
                 case WebRequestData<List<Environment2D>> dataResponse:
                     List<Environment2D> environment2Ds = dataResponse.Data;
-                    Debug.Log("List of environment2Ds: ");
-                    environment2Ds.ForEach(environment2D => Debug.Log(environment2D.id));
-
-                    // TODO: Handle succes scenario.
-                    break;
+                    // TODO: only retrieve environments for logged in user
+                    // Debug.Log("List of environment2Ds: ");
+                    // environment2Ds.ForEach(environment2D => Debug.Log(environment2D.id));
+                    return environment2Ds;
                 case WebRequestError errorResponse:
                     string errorMessage = errorResponse.ErrorMessage;
                     Debug.Log("Read environment2Ds error: " + errorMessage);
-                    // TODO: Handle error scenario. Show the errormessage to the user.
-                    break;
+                    // TODO: Handle error scenario. Show the error message to the user.
+                    return null;
                 default:
                     throw new NotImplementedException("No implementation for webRequestResponse of class: " + webRequestResponse.GetType());
             }
         }
 
         [ContextMenu("Environment2D/Create")]
-        public async void CreateEnvironment2D()
+        public async void CreateEnvironment2D(Environment2D environment2D)
         {
             IWebRequestReponse webRequestResponse = await enviroment2DApiClient.CreateEnvironment(environment2D);
 
             switch (webRequestResponse)
             {
                 case WebRequestData<Environment2D> dataResponse:
-                    environment2D.id = dataResponse.Data.id;
-                    // TODO: Handle succes scenario.
+                    SceneManager.LoadScene("EnvironmentSelectionScene");
                     break;
                 case WebRequestError errorResponse:
                     string errorMessage = errorResponse.ErrorMessage;
                     Debug.Log("Create environment2D error: " + errorMessage);
-                    // TODO: Handle error scenario. Show the errormessage to the user.
+                    
+                    EnvironmentCreationManager environmentCreationManager = FindFirstObjectByType<EnvironmentCreationManager>();
+                    if (environmentCreationManager != null)
+                    {
+                        environmentCreationManager.ShowErrorMessage("Something went wrong...");
+                    }
                     break;
                 default:
                     throw new NotImplementedException("No implementation for webRequestResponse of class: " + webRequestResponse.GetType());
@@ -140,9 +144,9 @@ namespace Code
         }
 
         [ContextMenu("Environment2D/Delete")]
-        public async void DeleteEnvironment2D()
+        public async void DeleteEnvironment2D(string environment2DId)
         {
-            IWebRequestReponse webRequestResponse = await enviroment2DApiClient.DeleteEnvironment(environment2D.id);
+            IWebRequestReponse webRequestResponse = await enviroment2DApiClient.DeleteEnvironment(environment2DId);
 
             switch (webRequestResponse)
             {
