@@ -47,7 +47,7 @@ namespace Code
             {
                 case WebRequestData<string> dataResponse:
                     Debug.Log("Register succes!");
-                    SceneManager.LoadScene("EnvironmentSelectionScene");
+                    SceneManager.LoadScene("LoginScene");
                     break;
                 case WebRequestError errorResponse:
                     string errorMessage = errorResponse.ErrorMessage;

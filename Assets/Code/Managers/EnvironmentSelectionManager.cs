@@ -44,6 +44,13 @@ public class EnvironmentSelectionManager : MonoBehaviour
             Destroy(child.gameObject);
         }
     
+        // check if environments is not empty
+        if (environments == null)
+        {
+            Debug.Log("Environments is null");
+            return;
+        }
+        
         // Create a button for each environment
         foreach (var environment in environments)
         {
