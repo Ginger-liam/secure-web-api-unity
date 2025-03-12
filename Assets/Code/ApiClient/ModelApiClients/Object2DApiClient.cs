@@ -9,7 +9,7 @@ public class Object2DApiClient : MonoBehaviour
     
     public async Awaitable<IWebRequestReponse> ReadObject2Ds(string environmentId)
     {
-        string route = "/environments/" + environmentId + "/objects";
+        string route = "/Object2D/" + environmentId;
 
         IWebRequestReponse webRequestResponse = await webClient.SendGetRequest(route);
         return ParseObject2DListResponse(webRequestResponse);
@@ -17,16 +17,19 @@ public class Object2DApiClient : MonoBehaviour
 
     public async Awaitable<IWebRequestReponse> CreateObject2D(Object2D object2D)
     {
-        string route = "/environments/" + object2D.environmentId + "/objects";
+        string route = "/Object2D";
         string data = JsonUtility.ToJson(object2D);
 
+        // Log data
+        Debug.Log("Creating object2D with data: " + data);
+        
         IWebRequestReponse webRequestResponse = await webClient.SendPostRequest(route, data);
         return ParseObject2DResponse(webRequestResponse);
     }
 
     public async Awaitable<IWebRequestReponse> UpdateObject2D(Object2D object2D)
     {
-        string route = "/environments/" + object2D.environmentId + "/objects/" + object2D.id;
+        string route = "/Environtment2D" + object2D.environmentId + "/Object2D/" + object2D.id;
         string data = JsonUtility.ToJson(object2D);
 
         return await webClient.SendPutRequest(route, data);

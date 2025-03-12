@@ -13,7 +13,7 @@ public class Object2D
 
     public string environmentId;
 
-    public string prefabId;
+    public int prefabId;
 
     public float positionX;
 

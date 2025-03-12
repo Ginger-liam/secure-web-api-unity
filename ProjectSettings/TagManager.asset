@@ -42,5 +42,11 @@ TagManager:
   - name: Default
     uniqueID: 0
     locked: 0
+  - name: Roads
+    uniqueID: 2979539673
+    locked: 0
+  - name: Cars
+    uniqueID: 2651990267
+    locked: 0
   m_RenderingLayers:
   - Default
